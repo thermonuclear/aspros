@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'export_order' => [
+        'url' => env('EXPORT_ORDER_URL', 'https://httpbin.org/post'),
+    ],
+
 ];
