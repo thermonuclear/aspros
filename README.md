@@ -10,6 +10,13 @@ REST API для управления заказами интернет-мага�
 - **Web Server:** Nginx 1.27 → PHP-FPM
 - **Containerization:** Docker Compose
 
+## Требования
+
+- [Docker](https://www.docker.com/) >= 24.0
+- [Docker Compose](https://docs.docker.com/compose/) >= 2.20
+- [Make](https://www.gnu.org/software/make/) (опционально)
+- 2 GB свободной RAM
+
 ## Быстрый старт
 
 ### Развёртывание одной командой
@@ -63,6 +70,30 @@ docker compose exec php php artisan db:seed
 | `make queue` | Запустить воркер очереди |
 | `make pint` | Форматировать код |
 | `make clean` | Удалить контейнеры и volumes |
+
+## Переменные окружения
+
+### Корневой `.env` (Docker)
+
+| Переменная | По умолчанию | Описание |
+|------------|-------------|----------|
+| `APP_NAME` | `aspros` | Имя проекта (контейнеры) |
+| `NGINX_PORT` | `8080` | Порт веб-сервера |
+| `MYSQL_PORT` | `3306` | Порт MySQL |
+| `PHPMYADMIN_PORT` | `8081` | Порт phpMyAdmin |
+| `REDIS_PORT` | `6379` | Порт Redis |
+| `DB_DATABASE` | `aspros` | Имя БД |
+| `DB_USERNAME` | `aspros` | Пользователь БД |
+| `DB_PASSWORD` | `secret` | Пароль БД |
+
+### `app/.env` (Laravel)
+
+| Переменная | По умолчанию | Описание |
+|------------|-------------|----------|
+| `QUEUE_CONNECTION` | `redis` | Драйвер очереди |
+| `CACHE_STORE` | `redis` | Драйвер кеша |
+| `REDIS_HOST` | `redis` | Хост Redis |
+| `EXPORT_ORDER_URL` | `https://httpbin.org/post` | URL для экспорта заказов |
 
 ## API Документация
 
@@ -135,4 +166,47 @@ app/
 └── tests/
     ├── Feature/
     └── Unit/
+```
+
+## Устранение проблем
+
+### Контейнеры не запускаются
+
+```bash
+# Пересобрать контейнеры
+docker compose build --no-cache
+
+# Очистить volumes и начать заново
+make clean
+make up
+```
+
+### Ошибка подключения к БД
+
+```bash
+# Проверить что MySQL здоров
+docker compose exec mysql mysqladmin ping -h localhost -u root -prootsecret
+
+# Перезапустить MySQL
+docker compose restart mysql
+```
+
+### Очередь не обрабатывает задачи
+
+```bash
+# Проверить что Redis доступен
+docker compose exec redis redis-cli ping
+
+# Запустить воркер
+make queue
+```
+
+### Тесты падают
+
+```bash
+# Очистить кеш конфига
+docker compose exec php php artisan config:clear
+
+# Перезапустить тесты
+make test
 ```

@@ -6,6 +6,9 @@ docker compose up -d --build
 echo "Installing dependencies..."
 docker compose exec php composer install --no-interaction
 
+echo "Copying environment files..."
+docker compose exec php cp .env.example .env || true
+
 echo "Generating application key..."
 docker compose exec php php artisan key:generate --no-interaction
 
