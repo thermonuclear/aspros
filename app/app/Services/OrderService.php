@@ -87,11 +87,11 @@ class OrderService
         return $order->load(['customer', 'items.product']);
     }
 
-    public function getProducts(array $filters = [], int $perPage = 15)
+    public function getProducts(array $filters = [], int $perPage = 15, int $page = 1)
     {
-        $cacheKey = $this->buildProductCacheKey($filters, $perPage);
+        $cacheKey = $this->buildProductCacheKey($filters, $perPage, $page);
 
-        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($filters, $perPage) {
+        return Cache::tags(['products'])->remember($cacheKey, now()->addMinutes(10), function () use ($filters, $perPage) {
             $query = Product::query();
 
             if (! empty($filters['category'])) {
@@ -108,21 +108,17 @@ class OrderService
 
     public function invalidateProductCache(): void
     {
-        if (Cache::supportsTags()) {
-            Cache::tags(['products'])->flush();
-        } else {
-            Cache::clear();
-        }
+        Cache::tags(['products'])->flush();
     }
 
-    private function buildProductCacheKey(array $filters, int $perPage): string
+    private function buildProductCacheKey(array $filters, int $perPage, int $page): string
     {
         $parts = [
             'products:list',
             'category:'.($filters['category'] ?? 'all'),
             'search:'.($filters['search'] ?? ''),
             'per_page:'.$perPage,
-            'page:'.(request()?->get('page', 1) ?? 1),
+            'page:'.$page,
         ];
 
         return md5(implode('|', $parts));

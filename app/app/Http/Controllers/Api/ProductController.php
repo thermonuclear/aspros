@@ -22,8 +22,9 @@ class ProductController extends Controller
         ]);
 
         $perPage = (int) $request->query('per_page', 15);
+        $page = (int) $request->query('page', 1);
 
-        $products = $this->orderService->getProducts($filters, $perPage);
+        $products = $this->orderService->getProducts($filters, $perPage, $page);
 
         return ProductResource::collection($products);
     }
