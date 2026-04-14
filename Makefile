@@ -80,7 +80,16 @@ clean:
 install: up
 
 queue:
-	docker compose exec php php artisan queue:work --tries=3
+	docker compose exec php php artisan queue:work redis --queue=exports,default --tries=3 --sleep=3
+
+queue-failed:
+	docker compose exec php php artisan queue:failed
+
+queue-retry:
+	docker compose exec php php artisan queue:retry all
+
+queue-flush:
+	docker compose exec php php artisan queue:flush
 
 npm-install:
 	docker compose exec php npm install --prefix /var/www/html

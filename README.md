@@ -117,6 +117,27 @@ PATCH /api/v1/orders/1/status
 }
 ```
 
+## Очереди
+
+Очереди работают через Redis. Job `ExportOrderJob` диспатчится при подтверждении заказа.
+
+### Запуск воркера
+
+```bash
+make queue          # Запустить воркер
+make queue-failed   # Показать неудачные job-ы
+make queue-retry    # Повторить все неудачные job-ы
+make queue-flush    # Очистить все job-ы из очереди
+```
+
+### Redis database mapping
+
+| DB | Назначение |
+|----|-----------|
+| 0 | Default (сессии, rate limiting) |
+| 1 | Cache |
+| 2 | Queue |
+
 ## Тесты
 
 ```bash

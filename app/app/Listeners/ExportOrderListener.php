@@ -9,6 +9,6 @@ class ExportOrderListener
 {
     public function handle(OrderConfirmed $event): void
     {
-        ExportOrderJob::dispatch($event->order);
+        ExportOrderJob::dispatch($event->order)->onQueue('exports');
     }
 }
