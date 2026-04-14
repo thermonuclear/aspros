@@ -10,6 +10,7 @@ up:
 	@echo "================================"
 	@echo " Project is ready!"
 	@echo " App:        http://localhost:8080"
+	@echo " API Docs:   http://localhost:8080/docs"
 	@echo " phpMyAdmin: http://localhost:8081"
 	@echo "================================"
 

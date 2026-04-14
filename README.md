@@ -27,6 +27,7 @@ make up
 
 После запуска:
 - API: `http://localhost:8080`
+- API Docs: `http://localhost:8080/docs`
 - phpMyAdmin: `http://localhost:8081`
 
 ### Ручная установка
@@ -63,61 +64,21 @@ docker compose exec php php artisan db:seed
 | `make pint` | Форматировать код |
 | `make clean` | Удалить контейнеры и volumes |
 
+## API Документация
+
+Полная интерактивная документация доступна в Swagger UI:
+
+```
+http://localhost:8080/docs
+```
+
+OpenAPI spec в формате JSON:
+
+```
+http://localhost:8080/docs/openapi.json
+```
+
 ## Запуск очереди
-
-Для обработки задач экспорта заказов:
-
-```bash
-make queue
-# или
-docker compose exec php php artisan queue:work --tries=3
-```
-
-## API Endpoints
-
-Все маршруты имеют префикс `/api/v1/`.
-
-### Products
-
-```
-GET /api/v1/products?category=Engine&search=brake&per_page=15
-```
-
-### Orders
-
-```
-POST   /api/v1/orders                    # Создание заказа
-GET    /api/v1/orders?status=new         # Список заказов
-GET    /api/v1/orders/{id}               # Детали заказа
-PATCH  /api/v1/orders/{id}/status        # Смена статуса
-```
-
-### Создание заказа
-
-```json
-POST /api/v1/orders
-{
-  "customer_id": 1,
-  "items": [
-    { "product_id": 1, "quantity": 2 },
-    { "product_id": 3, "quantity": 1 }
-  ]
-}
-```
-
-### Смена статуса
-
-Допустимые переходы: `new → confirmed → processing → shipped → completed`
-Отмена: `new → cancelled`, `confirmed → cancelled`
-
-```json
-PATCH /api/v1/orders/1/status
-{
-  "status": "confirmed"
-}
-```
-
-## Очереди
 
 Очереди работают через Redis. Job `ExportOrderJob` диспатчится при подтверждении заказа.
 
@@ -161,11 +122,14 @@ app/
 │   │   ├── Requests/     # Form requests
 │   │   └── Resources/    # API resources
 │   ├── Models/           # Eloquent models
+│   ├── Repositories/     # Data access layer
 │   └── Services/         # Business logic
 ├── database/
 │   ├── factories/
 │   ├── migrations/
 │   └── seeders/
+├── docs/
+│   └── openapi.json      # OpenAPI 3.0.3 specification
 ├── routes/
 │   └── api.php
 └── tests/
