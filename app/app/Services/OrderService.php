@@ -59,11 +59,11 @@ class OrderService
 
     public function changeStatus(Order $order, string $newStatus): Order
     {
-        if (!OrderStatus::isValid($newStatus)) {
+        if (! OrderStatus::isValid($newStatus)) {
             abort(400, "Invalid order status: {$newStatus}");
         }
 
-        if (!$order->canTransitionTo($newStatus)) {
+        if (! $order->canTransitionTo($newStatus)) {
             abort(409, "Cannot transition from {$order->status->value} to {$newStatus}");
         }
 
@@ -94,11 +94,11 @@ class OrderService
         return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($filters, $perPage) {
             $query = Product::query();
 
-            if (!empty($filters['category'])) {
+            if (! empty($filters['category'])) {
                 $query->byCategory($filters['category']);
             }
 
-            if (!empty($filters['search'])) {
+            if (! empty($filters['search'])) {
                 $query->search($filters['search']);
             }
 
@@ -119,10 +119,10 @@ class OrderService
     {
         $parts = [
             'products:list',
-            'category:' . ($filters['category'] ?? 'all'),
-            'search:' . ($filters['search'] ?? ''),
-            'per_page:' . $perPage,
-            'page:' . (request()?->get('page', 1) ?? 1),
+            'category:'.($filters['category'] ?? 'all'),
+            'search:'.($filters['search'] ?? ''),
+            'per_page:'.$perPage,
+            'page:'.(request()?->get('page', 1) ?? 1),
         ];
 
         return md5(implode('|', $parts));

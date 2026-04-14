@@ -27,7 +27,7 @@ class UpdateOrderStatusRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status.in' => 'Invalid order status. Allowed: ' . implode(', ', array_column(OrderStatus::cases(), 'value')),
+            'status.in' => 'Invalid order status. Allowed: '.implode(', ', array_column(OrderStatus::cases(), 'value')),
         ];
     }
 }

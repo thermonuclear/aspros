@@ -19,7 +19,7 @@ class ProductFactory extends Factory
         $category = fake()->randomElement($this->categories);
 
         return [
-            'name' => fake()->words(2, true) . ' ' . $category,
+            'name' => fake()->words(2, true).' '.$category,
             'sku' => strtoupper(fake()->bothify('???-#####')),
             'price' => fake()->randomFloat(2, 10, 5000),
             'stock_quantity' => fake()->numberBetween(0, 100),

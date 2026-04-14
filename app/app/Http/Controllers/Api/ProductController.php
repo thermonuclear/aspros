@@ -12,8 +12,7 @@ class ProductController extends Controller
 {
     public function __construct(
         private readonly OrderService $orderService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {

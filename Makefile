@@ -1,12 +1,17 @@
-.PHONY: up down restart logs shell composer artisan migrate seed clean test
+.PHONY: up down restart logs shell shell-worker composer artisan migrate migrate-fresh seed clean test test-coverage pint pint-test pint-dirty install queue
 
 up:
 	docker compose up -d --build
 	docker compose exec php composer install --no-interaction
+	docker compose exec php cp .env.example .env || true
 	docker compose exec php php artisan key:generate --no-interaction
 	docker compose exec php php artisan migrate --force
-	@echo "Ready: http://localhost:8080"
-	@echo "phpMyAdmin: http://localhost:8081"
+	docker compose exec php php artisan db:seed
+	@echo "================================"
+	@echo " Project is ready!"
+	@echo " App:        http://localhost:8080"
+	@echo " phpMyAdmin: http://localhost:8081"
+	@echo "================================"
 
 down:
 	docker compose down
@@ -26,11 +31,17 @@ logs-nginx:
 logs-mysql:
 	docker compose logs -f mysql
 
+logs-queue:
+	docker compose logs -f queue
+
 shell:
 	docker compose exec php bash
 
 shell-mysql:
 	docker compose exec mysql bash
+
+shell-queue:
+	docker compose exec queue bash
 
 composer:
 	docker compose exec php composer $(ARGS)
@@ -66,9 +77,7 @@ clean:
 	docker compose down -v
 	docker compose rm -f
 
-install:
-	docker compose up -d --build
-	docker compose exec php composer install --no-interaction
-	docker compose exec php php artisan key:generate --no-interaction
-	docker compose exec php php artisan migrate --force
-	@echo "Installation complete: http://localhost:8080"
+install: up
+
+queue:
+	docker compose exec php php artisan queue:work --tries=3

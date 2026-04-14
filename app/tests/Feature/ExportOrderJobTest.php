@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Events\OrderConfirmed;
 use App\Jobs\ExportOrderJob;
 use App\Models\Customer;
 use App\Models\Order;
-use App\Models\OrderExport;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -30,7 +30,7 @@ class ExportOrderJobTest extends TestCase
 
         $order->update(['status' => OrderStatus::Confirmed, 'confirmed_at' => now()]);
 
-        event(new \App\Events\OrderConfirmed($order));
+        event(new OrderConfirmed($order));
 
         Queue::assertPushed(ExportOrderJob::class);
     }

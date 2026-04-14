@@ -134,7 +134,7 @@ class OrderControllerTest extends TestCase
         Order::factory()->count(2)->create(['customer_id' => $customer1->id]);
         Order::factory()->count(3)->create(['customer_id' => $customer2->id]);
 
-        $response = $this->getJson('/api/v1/orders?customer_id=' . $customer1->id);
+        $response = $this->getJson('/api/v1/orders?customer_id='.$customer1->id);
 
         $response->assertOk();
         $this->assertCount(2, $response->json('data'));
