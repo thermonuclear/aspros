@@ -6,17 +6,24 @@ use App\DTO\OrderCreateData;
 use App\Enums\OrderStatus;
 use App\Events\OrderConfirmed;
 use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\Product;
+use App\Repositories\Contracts\OrderItemRepositoryInterface;
+use App\Repositories\Contracts\OrderRepositoryInterface;
+use App\Repositories\Contracts\ProductRepositoryInterface;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
+    public function __construct(
+        private readonly ProductRepositoryInterface $productRepo,
+        private readonly OrderRepositoryInterface $orderRepo,
+        private readonly OrderItemRepositoryInterface $orderItemRepo,
+    ) {}
+
     public function createOrder(OrderCreateData $data): Order
     {
-        return DB::transaction(function () use ($data) {
-            $order = Order::create([
+        return \DB::transaction(function () use ($data) {
+            $order = $this->orderRepo->create([
                 'customer_id' => $data->customerId,
                 'status' => OrderStatus::New,
                 'total_amount' => 0,
@@ -25,20 +32,22 @@ class OrderService
             $total = 0;
 
             foreach ($data->items as $itemData) {
-                $product = Product::where('id', $itemData->productId)
-                    ->lockForUpdate()
-                    ->firstOrFail();
+                $product = $this->productRepo->findByIdForUpdate($itemData->productId);
+
+                if (! $product) {
+                    throw new ModelNotFoundException("Product not found: {$itemData->productId}");
+                }
 
                 if ($product->stock_quantity < $itemData->quantity) {
                     throw new \InvalidArgumentException("Insufficient stock for product: {$product->name}");
                 }
 
-                $product->decrement('stock_quantity', $itemData->quantity);
+                $this->productRepo->decrementStock($product->id, $itemData->quantity);
 
                 $unitPrice = (float) $product->price;
                 $totalPrice = $unitPrice * $itemData->quantity;
 
-                OrderItem::create([
+                $this->orderItemRepo->create([
                     'order_id' => $order->id,
                     'product_id' => $product->id,
                     'quantity' => $itemData->quantity,
@@ -91,18 +100,8 @@ class OrderService
     {
         $cacheKey = $this->buildProductCacheKey($filters, $perPage, $page);
 
-        return Cache::tags(['products'])->remember($cacheKey, now()->addMinutes(10), function () use ($filters, $perPage) {
-            $query = Product::query();
-
-            if (! empty($filters['category'])) {
-                $query->byCategory($filters['category']);
-            }
-
-            if (! empty($filters['search'])) {
-                $query->search($filters['search']);
-            }
-
-            return $query->latest()->paginate($perPage);
+        return Cache::tags(['products'])->remember($cacheKey, now()->addMinutes(10), function () use ($filters, $perPage, $page) {
+            return $this->productRepo->getPaginated($filters, $perPage, $page);
         });
     }
 

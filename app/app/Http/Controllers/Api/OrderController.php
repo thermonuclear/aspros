@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
-use App\Models\Order;
+use App\Repositories\Contracts\OrderRepositoryInterface;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,28 +17,21 @@ class OrderController extends Controller
 {
     public function __construct(
         private readonly OrderService $orderService,
+        private readonly OrderRepositoryInterface $orderRepo,
     ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Order::query()->withRelations();
+        $filters = array_filter([
+            'status' => $request->query('status'),
+            'customer_id' => $request->query('customer_id'),
+            'date_from' => $request->query('date_from'),
+            'date_to' => $request->query('date_to'),
+        ]);
 
-        if ($request->filled('status')) {
-            $query->byStatus($request->query('status'));
-        }
+        $perPage = (int) $request->query('per_page', 15);
 
-        if ($request->filled('customer_id')) {
-            $query->byCustomer((int) $request->query('customer_id'));
-        }
-
-        if ($request->filled('date_from') && $request->filled('date_to')) {
-            $query->byDateRange(
-                $request->query('date_from'),
-                $request->query('date_to')
-            );
-        }
-
-        $orders = $query->latest()->paginate(15);
+        $orders = $this->orderRepo->getPaginated($filters, $perPage);
 
         return OrderResource::collection($orders);
     }
@@ -64,15 +57,27 @@ class OrderController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Order $order): OrderResource
+    public function show(int $orderId)
     {
+        $order = $this->orderRepo->findById($orderId);
+
+        if (! $order) {
+            abort(404, 'Order not found');
+        }
+
         $order->load(['customer', 'items.product']);
 
         return OrderResource::make($order);
     }
 
-    public function updateStatus(Order $order, UpdateOrderStatusRequest $request): OrderResource
+    public function updateStatus(int $orderId, UpdateOrderStatusRequest $request)
     {
+        $order = $this->orderRepo->findById($orderId);
+
+        if (! $order) {
+            abort(404, 'Order not found');
+        }
+
         $order = $this->orderService->changeStatus($order, $request->validated()['status']);
 
         return OrderResource::make($order);
