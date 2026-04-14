@@ -30,9 +30,7 @@ class OrderService
                     ->firstOrFail();
 
                 if ($product->stock_quantity < $itemData->quantity) {
-                    DB::rollBack();
-
-                    abort(422, "Insufficient stock for product: {$product->name}");
+                    throw new \InvalidArgumentException("Insufficient stock for product: {$product->name}");
                 }
 
                 $product->decrement('stock_quantity', $itemData->quantity);
@@ -110,7 +108,11 @@ class OrderService
 
     public function invalidateProductCache(): void
     {
-        Cache::tags(['products'])->flush();
+        if (Cache::supportsTags()) {
+            Cache::tags(['products'])->flush();
+        } else {
+            Cache::clear();
+        }
     }
 
     private function buildProductCacheKey(array $filters, int $perPage): string
@@ -120,7 +122,7 @@ class OrderService
             'category:' . ($filters['category'] ?? 'all'),
             'search:' . ($filters['search'] ?? ''),
             'per_page:' . $perPage,
-            'page:' . request()->get('page', 1),
+            'page:' . (request()?->get('page', 1) ?? 1),
         ];
 
         return md5(implode('|', $parts));

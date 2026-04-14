@@ -23,7 +23,9 @@ return new class extends Migration
             $table->index('status', 'idx_order_exports_status');
         });
 
-        DB::statement("ALTER TABLE order_exports COMMENT = 'Order export tracking to external systems'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE order_exports COMMENT = 'Order export tracking to external systems'");
+        }
     }
 
     public function down(): void

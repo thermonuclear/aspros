@@ -21,7 +21,9 @@ return new class extends Migration
             $table->index(['name', 'sku'], 'idx_products_search');
         });
 
-        DB::statement("ALTER TABLE products COMMENT = 'Products catalog'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE products COMMENT = 'Products catalog'");
+        }
     }
 
     public function down(): void

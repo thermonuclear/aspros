@@ -18,7 +18,9 @@ return new class extends Migration
             $table->index('email', 'idx_customers_email');
         });
 
-        DB::statement("ALTER TABLE customers COMMENT = 'Customers registry'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE customers COMMENT = 'Customers registry'");
+        }
     }
 
     public function down(): void

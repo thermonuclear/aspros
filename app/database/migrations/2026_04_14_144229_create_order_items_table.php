@@ -21,7 +21,9 @@ return new class extends Migration
             $table->index('product_id', 'idx_order_items_product_id');
         });
 
-        DB::statement("ALTER TABLE order_items COMMENT = 'Order line items'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE order_items COMMENT = 'Order line items'");
+        }
     }
 
     public function down(): void

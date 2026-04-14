@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Services\OrderService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductController extends Controller
 {
@@ -15,7 +15,7 @@ class ProductController extends Controller
     ) {
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $filters = array_filter([
             'category' => $request->query('category'),
@@ -26,8 +26,6 @@ class ProductController extends Controller
 
         $products = $this->orderService->getProducts($filters, $perPage);
 
-        return response()->json(
-            ProductResource::collection($products)
-        );
+        return ProductResource::collection($products);
     }
 }
