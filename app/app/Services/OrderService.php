@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\DTO\OrderCreateData;
+use App\DTO\OrderItemData;
 use App\Enums\OrderStatus;
 use App\Events\OrderConfirmed;
 use App\Models\Order;
 use App\Repositories\Contracts\OrderItemRepositoryInterface;
 use App\Repositories\Contracts\OrderRepositoryInterface;
 use App\Repositories\Contracts\ProductRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
 
@@ -19,6 +21,39 @@ class OrderService
         private readonly OrderRepositoryInterface $orderRepo,
         private readonly OrderItemRepositoryInterface $orderItemRepo,
     ) {}
+
+    public function listOrders(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->orderRepo->getPaginated($filters, $perPage);
+    }
+
+    public function findOrder(int $orderId): Order
+    {
+        $order = $this->orderRepo->findById($orderId);
+
+        if (! $order) {
+            throw new ModelNotFoundException('Order not found');
+        }
+
+        return $order->load(['customer', 'items.product']);
+    }
+
+    public function createOrderFromRequest(array $validated): Order
+    {
+        $items = collect($validated['items'])
+            ->map(fn (array $item) => new OrderItemData(
+                productId: (int) $item['product_id'],
+                quantity: (int) $item['quantity'],
+            ))
+            ->toArray();
+
+        $data = new OrderCreateData(
+            customerId: (int) $validated['customer_id'],
+            items: $items,
+        );
+
+        return $this->createOrder($data);
+    }
 
     public function createOrder(OrderCreateData $data): Order
     {
@@ -66,8 +101,10 @@ class OrderService
         });
     }
 
-    public function changeStatus(Order $order, string $newStatus): Order
+    public function changeStatus(int $orderId, string $newStatus): Order
     {
+        $order = $this->findOrder($orderId);
+
         if (! OrderStatus::isValid($newStatus)) {
             abort(400, "Invalid order status: {$newStatus}");
         }
