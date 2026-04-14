@@ -42,3 +42,6 @@ build_output.txt
 
 # Composer
 composer.phar
+
+# Project docs
+AGENTS.md
