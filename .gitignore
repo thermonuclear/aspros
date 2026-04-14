@@ -48,3 +48,6 @@ composer.phar
 
 # Project docs
 AGENTS.md
+
+# SQLite (unused)
+app/aspros
