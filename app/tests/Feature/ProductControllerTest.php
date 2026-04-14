@@ -67,4 +67,28 @@ class ProductControllerTest extends TestCase
         $response->assertOk();
         $this->assertCount(5, $response->json('data'));
     }
+
+    public function test_rejects_invalid_category(): void
+    {
+        $response = $this->getJson('/api/v1/products?category=InvalidCategory');
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('category');
+    }
+
+    public function test_rejects_invalid_per_page(): void
+    {
+        $response = $this->getJson('/api/v1/products?per_page=0');
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('per_page');
+    }
+
+    public function test_rejects_per_page_over_100(): void
+    {
+        $response = $this->getJson('/api/v1/products?per_page=101');
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('per_page');
+    }
 }

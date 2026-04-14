@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Services\OrderService;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductController extends Controller
@@ -14,15 +14,15 @@ class ProductController extends Controller
         private readonly OrderService $orderService,
     ) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexProductRequest $request): AnonymousResourceCollection
     {
         $filters = array_filter([
-            'category' => $request->query('category'),
-            'search' => $request->query('search'),
+            'category' => $request->validated('category'),
+            'search' => $request->validated('search'),
         ]);
 
-        $perPage = (int) $request->query('per_page', 15);
-        $page = (int) $request->query('page', 1);
+        $perPage = (int) $request->validated('per_page', 15);
+        $page = (int) $request->validated('page', 1);
 
         $products = $this->orderService->getProducts($filters, $perPage, $page);
 

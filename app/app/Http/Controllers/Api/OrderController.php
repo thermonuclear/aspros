@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\DTO\OrderCreateData;
 use App\DTO\OrderItemData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexOrderRequest;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Repositories\Contracts\OrderRepositoryInterface;
 use App\Services\OrderService;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class OrderController extends Controller
@@ -20,16 +20,16 @@ class OrderController extends Controller
         private readonly OrderRepositoryInterface $orderRepo,
     ) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexOrderRequest $request): AnonymousResourceCollection
     {
         $filters = array_filter([
-            'status' => $request->query('status'),
-            'customer_id' => $request->query('customer_id'),
-            'date_from' => $request->query('date_from'),
-            'date_to' => $request->query('date_to'),
+            'status' => $request->validated('status'),
+            'customer_id' => $request->validated('customer_id'),
+            'date_from' => $request->validated('date_from'),
+            'date_to' => $request->validated('date_to'),
         ]);
 
-        $perPage = (int) $request->query('per_page', 15);
+        $perPage = (int) $request->validated('per_page', 15);
 
         $orders = $this->orderRepo->getPaginated($filters, $perPage);
 

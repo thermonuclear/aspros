@@ -344,4 +344,36 @@ class OrderControllerTest extends TestCase
         $response->assertOk();
         $this->assertCount(5, $response->json('data'));
     }
+
+    public function test_rejects_invalid_status_filter(): void
+    {
+        $response = $this->getJson('/api/v1/orders?status=invalid');
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('status');
+    }
+
+    public function test_rejects_invalid_date_format(): void
+    {
+        $response = $this->getJson('/api/v1/orders?date_from=not-a-date');
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('date_from');
+    }
+
+    public function test_rejects_date_to_before_date_from(): void
+    {
+        $response = $this->getJson('/api/v1/orders?date_from=2025-01-01&date_to=2024-01-01');
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('date_to');
+    }
+
+    public function test_rejects_invalid_per_page(): void
+    {
+        $response = $this->getJson('/api/v1/orders?per_page=0');
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('per_page');
+    }
 }
