@@ -1,4 +1,4 @@
-.PHONY: up down restart logs shell shell-worker composer artisan migrate migrate-fresh seed clean test test-coverage pint pint-test pint-dirty install queue
+.PHONY: up down restart logs shell shell-worker composer artisan migrate migrate-fresh seed clean test test-coverage pint pint-test pint-dirty install queue docs docs-validate npm-install
 
 up:
 	docker compose up -d --build
@@ -81,3 +81,14 @@ install: up
 
 queue:
 	docker compose exec php php artisan queue:work --tries=3
+
+npm-install:
+	docker compose exec php npm install --prefix /var/www/html
+
+docs:
+	@echo "API Documentation: http://localhost:8080/docs"
+	@echo "OpenAPI JSON:      http://localhost:8080/docs/openapi.json"
+
+docs-validate:
+	@echo "Validating OpenAPI spec..."
+	docker compose exec php npx --prefix /var/www/html @apidevtools/swagger-cli validate /var/www/html/docs/openapi.json
