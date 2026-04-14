@@ -53,6 +53,15 @@ test:
 test-coverage:
 	docker compose exec php php artisan test --coverage
 
+pint:
+	docker compose exec php ./vendor/bin/pint --verbose
+
+pint-test:
+	docker compose exec php ./vendor/bin/pint --test --verbose
+
+pint-dirty:
+	docker compose exec php ./vendor/bin/pint --dirty --verbose
+
 clean:
 	docker compose down -v
 	docker compose rm -f

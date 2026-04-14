@@ -43,5 +43,8 @@ build_output.txt
 # Composer
 composer.phar
 
+# Pint cache
+.php-cs-fixer.cache
+
 # Project docs
 AGENTS.md
