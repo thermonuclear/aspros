@@ -1,5 +1,7 @@
 # Aspros — Order Management API
 
+> Репозиторий: [github.com/thermonuclear/aspros](https://github.com/thermonuclear/aspros)
+
 REST API для управления заказами интернет-магазина запчастей.
 
 ## Стек
@@ -22,14 +24,22 @@ REST API для управления заказами интернет-мага�
 ### Развёртывание одной командой
 
 ```bash
+# 1. Клонировать репозиторий
+git clone https://github.com/thermonuclear/aspros.git
+cd aspros
+
+# 2. Запустить
+make up
+```
+
+Или через скрипт:
+
+```bash
 # Windows
 start.bat
 
 # Linux/macOS
 chmod +x start.sh && ./start.sh
-
-# Или через Make
-make up
 ```
 
 После запуска:
@@ -40,7 +50,11 @@ make up
 ### Ручная установка
 
 ```bash
-# 1. Поднять контейнеры
+# 1. Клонировать репозиторий
+git clone https://github.com/thermonuclear/aspros.git
+cd aspros
+
+# 2. Поднять контейнеры
 docker compose up -d --build
 
 # 2. Установить зависимости
